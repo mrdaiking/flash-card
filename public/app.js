@@ -189,6 +189,13 @@ document.addEventListener('keydown', e => {
   if (kind && !e.shiftKey) { e.preventDefault(); formatField(e.target.id, kind); }
 });
 
+function addImageUrlFor(textareaId) {
+  const url = (prompt('Image URL (https://…)') || '').trim();
+  if (!url) return;
+  if (!/^https?:\/\/\S+$/i.test(url)) return alert('URL must start with http:// or https://');
+  insertAtCursor(document.getElementById(textareaId), imageBlock([url]));
+}
+
 let imageUploadTargetId = null;
 function pickImageFor(textareaId) {
   imageUploadTargetId = textareaId;
@@ -1905,6 +1912,7 @@ async function renderEditCard(app, cardId, deckId, ret = null, preview = true) {
       <div class="flex items-center gap-0.5 px-2 border-t border-line overflow-x-auto" role="toolbar" aria-label="Format ${escHtml(label)}">
         ${formatBar(`edit-${key}`)}
         <button type="button" id="image-btn-edit-${key}" onclick="pickImageFor('edit-${key}')" class="shrink-0 ml-auto h-11 px-2 text-[15px] text-accent active:opacity-60">Add images</button>
+        <button type="button" onclick="addImageUrlFor('edit-${key}')" class="shrink-0 h-11 px-2 text-[15px] text-accent active:opacity-60">Image URL</button>
       </div>
     </div>`;
 
