@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 - 2026-11-25
+
+### Features
+- "Image URL" button on the editor toolbar: paste any http(s) image link (even without a file extension) and it is inserted as a markdown image.
+
+### Changes
+- Service worker cache bumped to v64.
+
 ## 1.8.0 - 2026-11-18
 
 ### Features
