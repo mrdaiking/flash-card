@@ -22,6 +22,8 @@ declare namespace Preferences {
   export type SearchCards = ExtensionPreferences & {}
   /** Preferences accessible in the `add-card` command */
   export type AddCard = ExtensionPreferences & {}
+  /** Preferences accessible in the `due-count` command */
+  export type DueCount = ExtensionPreferences & {}
 }
 
 declare namespace Arguments {
@@ -29,5 +31,7 @@ declare namespace Arguments {
   export type SearchCards = {}
   /** Arguments passed to the `add-card` command */
   export type AddCard = {}
+  /** Arguments passed to the `due-count` command */
+  export type DueCount = {}
 }
 

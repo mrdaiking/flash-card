@@ -10,7 +10,8 @@
   "license": "MIT",
   "commands": [
     { "name": "search-cards", "title": "Search Cards", "description": "Search front/back/example across all decks", "mode": "view" },
-    { "name": "add-card", "title": "Add Card", "description": "Add a card to a deck", "mode": "view" }
+    { "name": "add-card", "title": "Add Card", "description": "Add a card to a deck", "mode": "view" },
+    { "name": "due-count", "title": "Due Cards", "description": "Menu bar count of cards due for review", "mode": "menu-bar", "interval": "10m" }
   ],
   "preferences": [
     { "name": "appUrl", "type": "textfield", "required": true, "title": "App URL", "description": "e.g. https://cards.example.com (use the HTTPS tunnel, the PIN is sent here)" },
