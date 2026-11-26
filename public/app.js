@@ -52,7 +52,8 @@ if (typeof marked !== 'undefined' && marked.use) {
     level: 'block',
     start: src => src.search(/^```(?:steps|map)[ \t]*\n/m),
     tokenizer(src) {
-      const m = /^```(steps|map)[ \t]*\n([\s\S]*?)\n```[ \t]*(?:\n|$)/.exec(src);
+      // closing fence optional: like any markdown code block, an unclosed one runs to the end
+      const m = /^```(steps|map)[ \t]*\n([\s\S]*?)(?:\n```[ \t]*(?:\n|$)|$)/.exec(src);
       if (m) return { type: 'diagram', raw: m[0], kind: m[1], body: m[2] };
     },
     renderer: t => (typeof Diagram !== 'undefined' ? Diagram.render(t.kind, t.body) : escHtml(t.body)),

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.1 - 2026-11-26
+
+### Fixes
+- ```steps / ```map blocks without a closing ``` line now render as a flow / map instead of a plain code block (like any markdown code block, an unclosed one runs to the end of the text).
+
+### Changes
+- Service worker cache bumped to v67.
+
 ## 1.10.0 - 2026-11-26
 
 ### Features
