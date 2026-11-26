@@ -47,6 +47,16 @@ applyTheme();
 // Obsidian-style ==highlight== → <mark>.
 if (typeof marked !== 'undefined' && marked.use) {
   marked.use({ extensions: [{
+    // ```steps / ```map fenced blocks → flow / learning-map (see diagram.js)
+    name: 'diagram',
+    level: 'block',
+    start: src => src.search(/^```(?:steps|map)[ \t]*\n/m),
+    tokenizer(src) {
+      const m = /^```(steps|map)[ \t]*\n([\s\S]*?)\n```[ \t]*(?:\n|$)/.exec(src);
+      if (m) return { type: 'diagram', raw: m[0], kind: m[1], body: m[2] };
+    },
+    renderer: t => (typeof Diagram !== 'undefined' ? Diagram.render(t.kind, t.body) : escHtml(t.body)),
+  }, {
     // LaTeX: $...$ inline, $$...$$ display (KaTeX). One inline extension handles both so marked
     // never sees the _ / \ inside the formula. "$5 and $6" is left alone (no space after the
     // opening $ or before the closing one, closing $ not followed by a digit).
@@ -1572,7 +1582,7 @@ function drawStudyCard() {
 
         <div id="answer" class="${flipped ? '' : 'hidden'} mt-6 pt-5 border-t border-line">
           <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0 prose-content card-text${ct.cls} text-[20px] leading-7 font-semibold text-ink"${ct.attr}>${md(card.back)}</div>
+            <div class="min-w-0 flex-1 prose-content card-text${ct.cls} text-[20px] leading-7 font-semibold text-ink"${ct.attr}>${md(card.back)}</div>
             ${speakBtn(backSpeak, '-mt-2')}
           </div>
           ${card.example ? `<div class="mt-3 prose-content card-text text-[15px] leading-[22px] text-ink/75"${ct.attr}>${md(card.example)}</div>` : ''}

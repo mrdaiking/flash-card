@@ -1,6 +1,6 @@
 {
   "name": "anki-pwa",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Self-hosted Anki-like Spaced Repetition PWA",
   "main": "server.js",
   "scripts": {

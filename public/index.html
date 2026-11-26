@@ -107,6 +107,21 @@
     .prose-content p:has(img ~ img) { display: flex; flex-wrap: wrap; gap: 0.375rem; }
     .prose-content p:has(img ~ img) br { display: none; }
     .prose-content p:has(img ~ img) img { flex: 1 1 calc(33% - 0.375rem); width: 0; min-width: 5rem; height: 8rem; max-height: none; object-fit: cover; margin: 0; }
+    .prose-content .dg-flow, .prose-content .dg-map { font-weight: 400; font-size: 0.8em; line-height: 1.4; }
+    .prose-content .dg-flow { margin: 0.5rem 0; padding: 0.5rem; border: 1px solid rgb(var(--color-line)); border-radius: 0.75rem; text-align: center; }
+    .prose-content .dg-step { padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: rgb(var(--color-base)); }
+    .prose-content .dg-step b, .prose-content .dg-step span { display: block; }
+    .prose-content .dg-step span { font-size: 0.8em; color: rgb(var(--color-muted)); }
+    .prose-content .dg-step.dg-last { background: rgb(var(--color-rate-easy) / 0.15); }
+    .prose-content .dg-arrow { color: rgb(var(--color-muted)); font-size: 0.85em; line-height: 1.6; }
+    .prose-content .dg-note { margin-top: 0.4rem; font-size: 0.75em; color: rgb(var(--color-muted)); }
+    .prose-content .dg-map { margin: 0.5rem 0; border: 1px solid rgb(var(--color-line)); border-radius: 0.75rem; overflow: hidden; }
+    .prose-content .dg-row { display: flex; gap: 0.75rem; padding: 0.6rem 0.75rem; align-items: flex-start; }
+    .prose-content .dg-row + .dg-row { border-top: 1px solid rgb(var(--color-line)); }
+    .prose-content .dg-row i { font-style: normal; font-size: 1.3em; line-height: 1.2; color: rgb(var(--color-muted)); min-width: 1.8em; }
+    .prose-content .dg-row b, .prose-content .dg-row span, .prose-content .dg-row small { display: block; }
+    .prose-content .dg-row span { font-size: 0.85em; }
+    .prose-content .dg-row small { font-size: 0.72em; color: rgb(var(--color-muted)); }
     .prose-content table { display: block; max-width: 100%; overflow-x: auto; }
     .prose-content pre { background: rgb(var(--color-base)); padding: 0.75rem; border-radius: 0.5rem; overflow-x: auto; margin: 0.5rem 0; }
     .prose-content code { font-size: 0.85em; background: rgb(var(--color-base)); padding: 0.1em 0.3em; border-radius: 0.25rem; }
@@ -255,6 +270,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="/csv.js"></script>
   <script src="/mdformat.js"></script>
+  <script src="/diagram.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

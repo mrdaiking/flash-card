@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.10.0 - 2026-11-26
+
+### Features
+- Flow and learning-map blocks for card backs. A fenced ```steps block (one `Title | subtitle` per line, optional ` ! note` on the last line) renders as arrow-linked steps with the last one highlighted; a ```map block (`Title | description | tag`) renders as a numbered list. Works in study, preview and dark/light themes.
+
+### Fixes
+- Study screen: the answer area now spans the full width instead of shrinking to its content.
+
+### Changes
+- Service worker cache bumped to v66.
+- New self-check: `node scripts/check-diagram.js`.
+
 ## 1.9.0 - 2026-11-25
 
 ### Features
