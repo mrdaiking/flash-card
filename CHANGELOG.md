@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.1 - 2026-12-06
+
+### Fixes
+- Right-arrow LaTeX renders as a plain `→` in cards, so it displays even when KaTeX is unavailable (offline cold start, blocked CDN). Covers `$\rightarrow$`, `$\to$`, `\rightarrow` and `\to`; existing cards are fixed on display too.
+
+### Changes
+- Pasting into a card field converts those arrow forms to `→` as you paste (editor and quick-add).
+- Service worker cache bumped to v69.
+
 ## 1.11.0 - 2026-12-06
 
 ### Features

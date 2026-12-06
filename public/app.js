@@ -114,8 +114,14 @@ if (typeof marked !== 'undefined' && marked.use) {
 // Anki-style furigana: a run of kanji directly followed by [reading], not a [link](url).
 const RUBY_ANKI = /([\p{Script=Han}々〆ヶ]+)\[([^\]\n]+)\](?!\()/u;
 const RUBY_CURLY = /\{([^{}|\n]*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}][^{}|\n]*)\|([^{}\n]+)\}/u;
+// Right-arrow LaTeX → plain Unicode, so it renders with or without KaTeX
+// (offline cold start, blocked CDN). Matches $\to$ / $\rightarrow$ whole and
+// bare \to / \rightarrow; the lookahead keeps \top, \today etc. untouched.
+const ARROW_RE = /\$\s*\\(?:rightarrow|to)\s*\$|\\rightarrow(?![A-Za-z])|\\to(?![A-Za-z])/g;
+const normalizeArrows = text => String(text ?? '').replace(ARROW_RE, '→');
 const md = text => {
   if (!text) return '';
+  text = normalizeArrows(text);
   // Anki separates a furigana word from preceding Japanese with a space ("この 本[ほん]"); drop that space.
   text = text.replace(new RegExp('(?<=[^\\x00-\\x7F]) (?=' + RUBY_ANKI.source + ')', 'gu'), '');
   if (typeof marked === 'function') return marked(text, { breaks: true });
@@ -226,10 +232,17 @@ function wirePasteImage(textarea) {
       insertAtCursor(textarea, imageBlock([dataUrl]));
       return;
     }
-    const text = e.clipboardData?.getData('text/plain')?.trim();
+    const raw = e.clipboardData?.getData('text/plain') || '';
+    const text = raw.trim();
     if (text && IMAGE_URL_RE.test(text)) {
       e.preventDefault();
       insertAtCursor(textarea, `![](${text})`);
+      return;
+    }
+    const fixed = normalizeArrows(raw);
+    if (fixed !== raw) {
+      e.preventDefault();
+      insertAtCursor(textarea, fixed);
     }
   });
 }
@@ -1203,6 +1216,10 @@ const formatQa = kind => formatField(qaField, kind);
 function showQuickAdd() {
   quickAddCount = 0;
   document.getElementById('qa-count').textContent = '';
+  for (const k of ['front', 'back', 'example']) {
+    const ta = document.getElementById(`qa-${k}`);
+    if (ta && !ta.dataset.pasteWired) { wirePasteImage(ta); ta.dataset.pasteWired = '1'; }
+  }
   showModal('quick-add');
   setTimeout(() => document.getElementById('qa-front').focus(), 80);
 }
