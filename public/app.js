@@ -981,6 +981,8 @@ async function renderSearch(app, params) {
 /* ════════════════════════════════════════
    Screen: Deck Detail
 ════════════════════════════════════════ */
+const deckSearchQ = {};
+
 async function renderDeckDetail(app, deckId) {
   loading(app);
   const [decks, cards] = await Promise.all([api('/api/decks'), api(`/api/decks/${deckId}/cards`)]);
@@ -1015,30 +1017,14 @@ async function renderDeckDetail(app, deckId) {
           <p class="text-[17px] font-semibold text-ink">No cards yet</p>
           <p class="mt-1 text-[15px] text-muted">Tap + to add one, or import a list from the ⋯ menu.</p>
         </div>` : `
-        ${groupLabel('Cards')}
-        <section class="bg-surface rounded-[14px] overflow-hidden">
-          ${cards.map((c, i) => {
-            const front = previewParts(c.front);
-            const back = previewParts(c.back);
-            const thumb = front.imageUrl || back.imageUrl;
-            return `
-            <div class="swipe-row relative overflow-hidden" data-id="${c.id}" data-deck="${deckId}">
-            <div class="absolute inset-y-0 left-0 w-24 pl-4 flex items-center bg-rate-again text-white text-[15px] font-semibold" aria-hidden="true">Delete</div>
-            <div class="absolute inset-y-0 right-0 w-24 pr-4 flex items-center justify-end bg-accent text-on-accent text-[15px] font-semibold" aria-hidden="true">Edit</div>
-            <div class="swipe-fg relative bg-surface pl-4" style="touch-action:pan-y"><div class="flex items-center min-h-[60px] ${i < cards.length - 1 ? 'border-b border-line' : ''}">
-              <button onclick="navigate('#/cards/${c.id}/edit?deck=${deckId}')" class="flex-1 min-w-0 flex items-center gap-3 py-2 text-left active:opacity-60">
-                ${thumb ? `<img src="${escHtml(thumb)}" alt="" loading="lazy" class="w-10 h-10 rounded-lg object-cover flex-shrink-0">` : ''}
-                <span class="min-w-0"${ct.attr}>
-                  <span class="block truncate text-[17px] leading-[22px] text-ink">${escHtml(front.text || (front.imageUrl ? 'Image' : ''))}</span>
-                  <span class="block truncate text-[15px] leading-5 text-muted">${escHtml(back.text || (back.imageUrl ? 'Image' : ''))}</span>
-                </span>
-              </button>
-              <button id="fav-btn-${c.id}" data-fav="${c.is_favorite ? '1' : '0'}" onclick="toggleFavoriteInList(${c.id}, 'fav-btn-${c.id}')"
-                aria-label="${c.is_favorite ? 'Remove from favorites' : 'Add to favorites'}"
-                class="w-11 h-11 mr-1 flex-shrink-0 flex items-center justify-center ${c.is_favorite ? 'text-rate-hard' : 'text-muted/50'}">${starSVG(c.is_favorite)}</button>
-            </div></div></div>`;
-          }).join('')}
-        </section>`}
+        <div class="relative mt-6">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none">${ICON.search}</span>
+          <input id="deck-q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+            value="${escHtml(deckSearchQ[deckId] || '')}" placeholder="Search this deck" aria-label="Search this deck"
+            class="${fieldCls} h-11 pl-11 pr-11 text-[16px] [&::-webkit-search-cancel-button]:hidden">
+          <button id="deck-q-clear" aria-label="Clear search" class="hidden absolute right-0 top-0 w-11 h-11 flex items-center justify-center text-muted active:opacity-60">✕</button>
+        </div>
+        <div id="deck-cards"></div>`}
     </div>
 
     <!-- Thumb bar: sits just above #bottom-nav (49px + 1px border + safe area) -->
@@ -1123,6 +1109,60 @@ async function renderDeckDetail(app, deckId) {
       <input id="rename-input" type="text" value="${escHtml(deck.name)}" aria-label="Deck name" class="${fieldCls} h-12"/>
     `, { cancel: 'hideRenameModal()', save: `renameDeck(${deckId})` })}
   `;
+
+  if (cards.length) {
+    const qEl = document.getElementById('deck-q');
+    const clearEl = document.getElementById('deck-q-clear');
+    const listEl = document.getElementById('deck-cards');
+    const noImg = s => String(s ?? '').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
+    const hay = c => [noImg(c.front), noImg(c.back), noImg(c.example), previewParts(c.front).text, previewParts(c.back).text]
+      .join('\n').toLowerCase();
+    let q = (deckSearchQ[deckId] || '').toLowerCase();
+
+    const rowHTML = (c, i, len) => {
+      const front = previewParts(c.front);
+      const back = previewParts(c.back);
+      const thumb = front.imageUrl || back.imageUrl;
+      const hl = t => q ? highlight(t, q) : escHtml(t);
+      return `
+      <div class="swipe-row relative overflow-hidden" data-id="${c.id}" data-deck="${deckId}">
+      <div class="absolute inset-y-0 left-0 w-24 pl-4 flex items-center bg-rate-again text-white text-[15px] font-semibold" aria-hidden="true">Delete</div>
+      <div class="absolute inset-y-0 right-0 w-24 pr-4 flex items-center justify-end bg-accent text-on-accent text-[15px] font-semibold" aria-hidden="true">Edit</div>
+      <div class="swipe-fg relative bg-surface pl-4" style="touch-action:pan-y"><div class="flex items-center min-h-[60px] ${i < len - 1 ? 'border-b border-line' : ''}">
+        <button onclick="navigate('#/cards/${c.id}/edit?deck=${deckId}')" class="flex-1 min-w-0 flex items-center gap-3 py-2 text-left active:opacity-60">
+          ${thumb ? `<img src="${escHtml(thumb)}" alt="" loading="lazy" class="w-10 h-10 rounded-lg object-cover flex-shrink-0">` : ''}
+          <span class="min-w-0"${ct.attr}>
+            <span class="block truncate text-[17px] leading-[22px] text-ink">${hl(front.text || (front.imageUrl ? 'Image' : ''))}</span>
+            <span class="block truncate text-[15px] leading-5 text-muted">${hl(back.text || (back.imageUrl ? 'Image' : ''))}</span>
+          </span>
+        </button>
+        <button id="fav-btn-${c.id}" data-fav="${c.is_favorite ? '1' : '0'}" onclick="toggleFavoriteInList(${c.id}, 'fav-btn-${c.id}')"
+          aria-label="${c.is_favorite ? 'Remove from favorites' : 'Add to favorites'}"
+          class="w-11 h-11 mr-1 flex-shrink-0 flex items-center justify-center ${c.is_favorite ? 'text-rate-hard' : 'text-muted/50'}">${starSVG(c.is_favorite)}</button>
+      </div></div></div>`;
+    };
+
+    const paint = () => {
+      const raw = qEl.value.trim();
+      deckSearchQ[deckId] = raw;
+      q = raw.toLowerCase();
+      clearEl.classList.toggle('hidden', !raw);
+      const shown = q ? cards.filter(c => hay(c).includes(q)) : cards;
+      if (!shown.length) {
+        listEl.innerHTML = `<p class="mt-6 px-1 text-[15px] text-muted">No cards match “${escHtml(raw)}”.</p>`;
+        return;
+      }
+      listEl.innerHTML = `${groupLabel(q ? `${shown.length} result${shown.length === 1 ? '' : 's'}` : 'Cards')}
+        <section class="bg-surface rounded-[14px] overflow-hidden">
+          ${shown.map((c, i) => rowHTML(c, i, shown.length)).join('')}
+        </section>`;
+    };
+
+    qEl.addEventListener('input', paint);
+    qEl.addEventListener('keydown', e => { if (e.key === 'Enter') qEl.blur(); });
+    clearEl.onclick = () => { qEl.value = ''; paint(); qEl.focus(); };
+    paint();
+  }
 }
 
 function showDeckMenu() { showModal('deck-menu'); }

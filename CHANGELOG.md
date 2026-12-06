@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.0 - 2026-12-06
+
+### Features
+- Deck screen search: a "Search this deck" field filters the deck's card list as you type. Matches front, back, example and Japanese furigana readings, highlights the hit, and keeps the query when you open a card and come back.
+
+### Changes
+- Service worker cache bumped to v68.
+
 ## 1.10.1 - 2026-11-26
 
 ### Fixes
