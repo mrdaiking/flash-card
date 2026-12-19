@@ -185,7 +185,7 @@ function formatField(id, kind) {
   ta.setSelectionRange(r.selStart, r.selEnd);
 }
 
-// Auto furigana: fetch readings from Yomi API and insert as 漢字[かんじ].
+// Auto furigana: fetch readings from server proxy (avoids CORS) and insert as 漢字[かんじ].
 async function addFuriganaAuto(id) {
   const ta = document.getElementById(id);
   if (!ta) return;
@@ -193,12 +193,15 @@ async function addFuriganaAuto(id) {
   if (!text.trim()) return alert('Select text or ensure the field is not empty.');
   
   try {
-    const res = await fetch('https://yomi.onrender.com/analyze', {
+    const res = await fetch('/api/furigana', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `text=${encodeURIComponent(text)}&mode=furigana&to=hiragana`
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
     });
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `API error: ${res.status}`);
+    }
     const data = await res.json();
     
     // Convert words to 漢字[かんじ] format
@@ -222,7 +225,7 @@ async function addFuriganaAuto(id) {
     ta.setSelectionRange(0, 0);
   } catch (e) {
     console.error('Furigana API error:', e);
-    alert('Could not fetch furigana. Check your network connection.');
+    alert(`Could not fetch furigana: ${e.message}`);
   }
 }
 

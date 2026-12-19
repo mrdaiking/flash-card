@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.3 - 2026-12-06
+
+### Fixes
+- Auto furigana now uses a server proxy (`/api/furigana`) instead of calling the external Yomi API directly, avoiding CORS errors in the browser.
+
+### Changes
+- Service worker cache bumped to v71.
+
 ## 1.11.2 - 2026-12-06
 
 ### Features
