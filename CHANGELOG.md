@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.4 - 2026-12-06
+
+### Fixes
+- Furigana proxy endpoint no longer requires authentication.
+
+### Changes
+- Service worker cache bumped to v72.
+
 ## 1.11.3 - 2026-12-06
 
 ### Fixes
