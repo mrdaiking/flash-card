@@ -193,17 +193,10 @@ async function addFuriganaAuto(id) {
   if (!text.trim()) return alert('Select text or ensure the field is not empty.');
   
   try {
-    const res = await fetch('/api/furigana', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text })
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || `API error: ${res.status}`);
-    }
-    const data = await res.json();
-    
+    const data = await api('/api/furigana', { method: 'POST', body: JSON.stringify({ text }) });
+    if (!data) return; // 401: api() already logged out
+    if (data.error || !Array.isArray(data.words)) throw new Error(data.error || 'Unexpected response');
+
     // Convert words to 漢字[かんじ] format
     const result = data.words.map(w => {
       if (w.reading_raw && w.reading_raw !== w.surface) {

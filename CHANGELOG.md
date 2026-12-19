@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.5 - 2026-12-19
+
+### Fixes
+- Auto furigana (ふ✨) "Unauthorized": the route was mounted behind the cards auth, and the client called it without the login token. The client now uses `api()` (sends the token) and `/api/furigana` is behind auth again, so the server isn't an open proxy to Yomi.
+- Furigana proxy parses Yomi's double-encoded JSON reply and times out after 25s instead of hanging on a cold start.
+- Service worker cache bumped to v73.
+
 ## 1.11.4 - 2026-12-06
 
 ### Fixes

@@ -12,14 +12,17 @@ router.post('/furigana', async (req, res) => {
     const response = await fetch('https://yomi.onrender.com/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `text=${encodeURIComponent(text)}&mode=furigana&to=hiragana`
+      body: `text=${encodeURIComponent(text)}&mode=furigana&to=hiragana`,
+      signal: AbortSignal.timeout(25000) // Render free tier can cold-start slowly
     });
 
     if (!response.ok) {
       return res.status(502).json({ error: `Yomi API error: ${response.status}` });
     }
 
-    const data = await response.json();
+    let data = await response.json();
+    // Yomi sometimes returns the JSON object double-encoded as a string.
+    if (typeof data === 'string') data = JSON.parse(data);
     res.json(data);
   } catch (e) {
     console.error('Furigana proxy error:', e);

@@ -17,8 +17,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api', auth, require('./routes/decks'));
 app.use('/api', auth, require('./routes/cards'));
 app.use('/api', auth, require('./routes/stats'));
-// Furigana proxy doesn't require auth - it's a utility endpoint
-app.use('/api', require('./routes/furigana'));
+app.use('/api', auth, require('./routes/furigana'));
 const pushRoutes = require('./routes/push');
 app.use('/api', auth, pushRoutes);
 pushRoutes.scheduleDailyReminder();
