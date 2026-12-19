@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.2 - 2026-12-06
+
+### Features
+- Auto furigana button (ふ✨) in the card editor format bar. Select Japanese text (or leave empty for the whole field) and tap to fetch readings from the Yomi API, inserting them as `漢字[かんじ]`. Needs a network connection.
+
+### Changes
+- Service worker cache bumped to v70.
+
 ## 1.11.1 - 2026-12-06
 
 ### Fixes

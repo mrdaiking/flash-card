@@ -173,6 +173,7 @@ function insertAtCursor(textarea, text) {
 function formatField(id, kind) {
   const ta = document.getElementById(id);
   if (!ta) return;
+  if (kind === 'furigana-auto') return addFuriganaAuto(id);
   if (ta.classList.contains('hidden')) setEditorMode(false);
   const r = MDFormat.apply(ta.value, ta.selectionStart, ta.selectionEnd, kind);
   ta.focus();
@@ -184,11 +185,53 @@ function formatField(id, kind) {
   ta.setSelectionRange(r.selStart, r.selEnd);
 }
 
+// Auto furigana: fetch readings from Yomi API and insert as 漢字[かんじ].
+async function addFuriganaAuto(id) {
+  const ta = document.getElementById(id);
+  if (!ta) return;
+  const text = ta.value.slice(ta.selectionStart, ta.selectionEnd) || ta.value;
+  if (!text.trim()) return alert('Select text or ensure the field is not empty.');
+  
+  try {
+    const res = await fetch('https://yomi.onrender.com/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `text=${encodeURIComponent(text)}&mode=furigana&to=hiragana`
+    });
+    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    const data = await res.json();
+    
+    // Convert words to 漢字[かんじ] format
+    const result = data.words.map(w => {
+      if (w.reading_raw && w.reading_raw !== w.surface) {
+        return `${w.surface}[${w.reading_raw}]`;
+      }
+      return w.surface;
+    }).join('');
+    
+    // Replace selection (or entire text if no selection)
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    ta.focus();
+    if (start === end) {
+      ta.setSelectionRange(0, ta.value.length);
+    }
+    if (!document.execCommand('insertText', false, result)) {
+      ta.setRangeText(result, start === end ? 0 : start, start === end ? ta.value.length : end);
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    ta.setSelectionRange(0, 0);
+  } catch (e) {
+    console.error('Furigana API error:', e);
+    alert('Could not fetch furigana. Check your network connection.');
+  }
+}
+
 const FORMAT_BTNS = [
   ['bold', 'Bold (⌘B)', '<b>B</b>'],
   ['italic', 'Italic (⌘I)', '<i class="font-serif">I</i>'],
   ['highlight', 'Highlight', '<mark class="px-0.5 rounded-sm">H</mark>'],
   ['furigana', 'Furigana: 漢字[かんじ]', '<span class="text-[13px]">ふ<span class="text-muted">[]</span></span>'],
+  ['furigana-auto', 'Auto furigana (needs network)', '<span class="text-[13px]">ふ✨</span>'],
   ['code', 'Code', '<span class="font-mono text-[13px]">&lt;/&gt;</span>'],
   ['math', 'Math', '<span class="font-serif italic">x²</span>'],
   ['bullet', 'Bulleted list', '•&#8202;≡'],
