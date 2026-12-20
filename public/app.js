@@ -1101,7 +1101,10 @@ async function renderDeckDetail(app, deckId) {
           ${formatBar('', kind => `formatQa('${kind}')`)}
         </div>
       </div>
-      <button onclick="expandQuickAdd(${deckId})" class="mt-1 h-11 px-1 text-[15px] text-accent active:opacity-60">More options and images</button>
+      <div class="mt-1 flex items-center justify-between">
+        <button id="qa-fill" onclick="fillQuickAdd()" class="h-11 px-1 text-[15px] font-semibold text-accent active:opacity-60 disabled:opacity-40">✨ Fill from word</button>
+        <button onclick="expandQuickAdd(${deckId})" class="h-11 px-1 text-[15px] text-accent active:opacity-60">More options and images</button>
+      </div>
     `, { cancel: `closeQuickAdd(${deckId})`, save: `saveQuickAdd(${deckId})`, saveLabel: 'Add', saveId: 'qa-save' })}
 
     <div id="deck-menu" class="sheet hidden fixed inset-0 z-50 bg-black/40 flex items-end justify-center" onclick="hideDeckMenu(event)">
@@ -1261,6 +1264,32 @@ function showQuickAdd() {
   }
   showModal('quick-add');
   setTimeout(() => document.getElementById('qa-front').focus(), 80);
+}
+// ✨ Fill: draft Back/Example from the word in Front (server asks the AI). The
+// user still reviews and taps Add.
+let qaFilling = false;
+async function fillQuickAdd() {
+  if (qaFilling) return;
+  const frontEl = document.getElementById('qa-front');
+  const word = frontEl.value.trim();
+  if (!word) { frontEl.focus(); return showToast('Type the word in the first field.'); }
+  const btn = document.getElementById('qa-fill');
+  qaFilling = true; btn.disabled = true; btn.textContent = '✨ Filling…';
+  try {
+    const d = await api('/api/fill', { method: 'POST', body: JSON.stringify({ word }) });
+    if (!d) return; // 401: api() already logged out
+    if (d.error || !d.back) throw new Error(d.error || 'Unexpected response');
+    const put = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    put('qa-front', d.front || word);
+    put('qa-back', d.back);
+    put('qa-example', d.example || '');
+    const type = document.getElementById('qa-type');
+    if (!type.value) type.value = 'vocab';
+  } catch (e) {
+    showToast(e.message || 'Could not fill the card.');
+  } finally {
+    qaFilling = false; btn.disabled = false; btn.textContent = '✨ Fill from word';
+  }
 }
 // Hand what's typed in the sheet to the full editor so expanding doesn't lose it.
 let pendingDraft = null;

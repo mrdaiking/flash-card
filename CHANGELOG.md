@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.0 - 2026-12-20
+
+### Features
+- **✨ Fill from word** in the quick-add sheet: type a word or term in the first field and one tap drafts the Back (Vietnamese meaning plus chunks), Example (a real sentence with a Vietnamese translation) and Label. Japanese words and sentences get `漢字[かんじ]` readings. You review and tap Add; nothing is saved automatically.
+- Needs no API key or LLM: `POST /api/fill` (behind auth) combines free public sources (Google Translate web endpoint with MyMemory fallback, Jisho, Datamuse, Tatoeba, dictionaryapi.dev, Yomi). Each source is optional, so one being down only leaves that part empty. Only the typed word leaves the server.
+
+### Changes
+- `routes/furigana.js` exports `furiganize()`, shared by the ふ✨ route and Fill.
+- `scripts/check-fill.js` self-check (all outside services stubbed).
+- Service worker cache bumped to v74.
+
 ## 1.11.5 - 2026-12-19
 
 ### Fixes
